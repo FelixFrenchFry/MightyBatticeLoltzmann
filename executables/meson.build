@@ -1,7 +1,11 @@
+
 executable(
 	'main',
-	'main.cpp',
+	['main.cpp'],
 	include_directories : [lib_incdirs],
 	link_with : [lib],
-	dependencies : [mpi]
+	dependencies : [mpi, spdlog]
 )
+
+subdir('02')
+subdir('simulation_rendering')
