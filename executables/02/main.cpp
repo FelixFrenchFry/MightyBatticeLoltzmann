@@ -46,7 +46,7 @@ int main(int argc, char* argv[])
     // alternatively, use optimized CUDA function to initialize values to zero
     // cudaMemset(dvc_distributionFunc, 0, num_cells * num_dirs * sizeof(float));
 
-    // run the streaming step for a specified number of iterations
+    // run the (incomplete) simulation step for a specified number of iterations
     for (int step = 0; step < 1000; step++)
     {
         // launch kernel for computing the density field
