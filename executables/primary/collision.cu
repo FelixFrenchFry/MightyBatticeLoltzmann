@@ -73,7 +73,8 @@ __global__ void ComputeCollision_K(
         float cu = c_x * u_x + c_y * u_y;
 
         // compute equilibrium distribution f_eq_i for current direction i
-        float f_eq_i = w * rho * (1.0f + 3.0f * cu + 4.5f * cu * cu - 1.5f * u_sq);
+        float f_eq_i = w * rho
+            * (1.0f + 3.0f * cu + 4.5f * cu * cu - 1.5f * u_sq);
 
         // relax distribution function towards equilibrium
         float f_i = dvc_df[i][idx];
