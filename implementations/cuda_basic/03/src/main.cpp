@@ -1,5 +1,5 @@
 // CUDA implementation of the Lattice-Boltzmann method with coalesced memory
-// accesses, shared memory tiling, uint32_t instead of size_t and TODO...
+// accesses, shared memory tiling, and uint32_t instead of size_t
 
 #include "../src/streaming.cuh"
 #include "../src/velocity.cuh"
@@ -33,7 +33,7 @@ int main(int argc, char* argv[])
     // (15,000 * 10,000 cells use ~12GB of VRAM)
     uint32_t N_X =      15000;
     uint32_t N_Y =      10000;
-    uint32_t N_STEPS =  1000;
+    uint32_t N_STEPS =  10000;
     uint32_t N_CELLS =  N_X * N_Y;
 
     // relaxation factor, rest density, max velocity, number of sine periods,
@@ -103,8 +103,6 @@ int main(int argc, char* argv[])
         // move updated df_i values to neighboring cells
         Launch_StreamingComputation(
             dvc_df, dvc_df_next, N_X, N_Y, N_CELLS);
-
-        // TODO: compare performance of fused collision + streaming kernel
 
         std::swap(dvc_df, dvc_df_next);
 
