@@ -1,6 +1,5 @@
-// CUDA implementation of the Lattice-Boltzmann method with coalesced memory
-// accesses, shared memory tiling, and a fully fused
-// density+velocity+collision+streaming kernel with reduced register usage,
+// CUDA implementation of the Lattice-Boltzmann method with fully fused
+// density/velocity/collision/streaming kernel with reduced register usage,
 // and streaming via pulling data from neighbors instead of pushing to it
 
 #include "../tools/export.h"
