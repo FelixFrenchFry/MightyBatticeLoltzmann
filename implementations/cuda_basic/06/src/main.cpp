@@ -2,7 +2,7 @@
 // - coalesced memory
 // - shared memory tiling
 // - fully fused density/velocity/collision/streaming kernel
-// - vectorized memory accesses (SLOWER THAN 05 IMPLEMENTATION!)
+// - vectorized memory accesses
 
 #include "../tools/export.h"
 #include "config.cuh"
@@ -33,7 +33,7 @@ int main(int argc, char* argv[])
 
     // grid width, height, number of simulation steps, number of grid cells
     // (15,000 * 10,000 cells use ~12GB of VRAM)
-    uint32_t N_X =      10000;
+    uint32_t N_X =      15000;
     uint32_t N_Y =      10000;
     uint32_t N_STEPS =  1;
     uint32_t N_CELLS =  N_X * N_Y;
@@ -55,8 +55,8 @@ int main(int argc, char* argv[])
     DF_Vec* dvc_df_1_to_8;
     DF_Vec* dvc_df_next_1_to_8;
 
-    cudaMalloc(&dvc_df_1_to_8, 8 * sizeof(DF_Vec));
-    cudaMalloc(&dvc_df_next_1_to_8, 8 * sizeof(DF_Vec));
+    cudaMalloc(&dvc_df_1_to_8, N_CELLS * sizeof(DF_Vec));
+    cudaMalloc(&dvc_df_next_1_to_8, N_CELLS * sizeof(DF_Vec));
 
     assert(reinterpret_cast<uintptr_t>(dvc_df_1_to_8) % alignof(float4) == 0);
     assert(reinterpret_cast<uintptr_t>(dvc_df_next_1_to_8) % alignof(float4) == 0);

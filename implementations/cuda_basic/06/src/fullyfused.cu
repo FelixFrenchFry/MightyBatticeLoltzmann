@@ -44,14 +44,8 @@ void InitializeConstants()
 
 __device__ __forceinline__ float& get_df_component(DF_Vec& vec, int i)
 {
-    if (i >= 1 && i <= 4) {
-        return reinterpret_cast<float*>(&vec.df_1_to_4)[i - 1];
-    } else if (i >= 5 && i <= 8) {
-        return reinterpret_cast<float*>(&vec.df_5_to_8)[i - 5];
-    }
-    // Should never happen; undefined for i == 0
-    asm("trap;");
-    return reinterpret_cast<float*>(&vec.df_1_to_4)[0]; // fallback
+    float* p = reinterpret_cast<float*>(&vec);
+    return p[i - 1];
 }
 
 // __restriced__ tells compiler there is no overlap among the data pointed to
