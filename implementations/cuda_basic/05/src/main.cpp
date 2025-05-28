@@ -3,7 +3,6 @@
 // density+velocity+collision+streaming kernel with reduced register usage
 
 #include "../../tools/export.h"
-#include "../../tools/helper.cuh"
 #include "fullyfused.cuh"
 #include "initialization.cuh"
 #include <cuda_runtime.h>

@@ -42,8 +42,9 @@ void InitializeConstants()
     constantsInitialized = true;
 }
 
-// __restriced__ tells compiler there is no overlap among the data pointed to
-// (reduces memory access and instructions, but increases register pressure!)
+// __restriced__ to tell compiler there is no overlap among the data pointed to
+// TODO: fuse density/velocity loops to reduce register pressure?
+// TODO: dont use shared because the data is not
 template <uint32_t N_DIR, uint32_t N_BLOCKSIZE>
 __global__ void ComputeFullyFusedOperations_K(
     const float* const* __restrict__ dvc_df,
