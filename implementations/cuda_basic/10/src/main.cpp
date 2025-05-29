@@ -15,8 +15,6 @@
 
 int main(int argc, char* argv[])
 {
-    // ----- INITIALIZATION OF MISC STUFF -----
-
     // configure spdlog to display error messages like this:
     // [hour:min:sec.ms] [file.cpp:line] [type] [message]
     spdlog::set_pattern("[%T.%e] [%s:%#] [%^%l%$] %v");
@@ -27,8 +25,6 @@ int main(int argc, char* argv[])
     cudaDeviceProp props{};
     cudaGetDeviceProperties(&props, 0);
     SPDLOG_INFO("GPU: {} (CC: {})", props.name, props.major * 10 + props.minor);
-
-    // ----- INITIALIZATION OF PARAMETERS -----
 
     // grid width, height, number of simulation steps, number of grid cells
     // (84 bytes per cell -> 15,000 * 10,000 cells use ~12GB of VRAM)
@@ -44,8 +40,6 @@ int main(int argc, char* argv[])
     float u_max = 0.1f;
     float n = 1.0f;
     float k = (2.0f * PI * n) / static_cast<float>(N_Y);
-
-    // ----- INITIALIZATION OF DISTRIBUTION FUNCTION DATA STRUCTURES -----
 
     // host-side arrays of 9 pointers to device-side df arrays
     float* df[9];
@@ -70,8 +64,6 @@ int main(int argc, char* argv[])
     cudaMemcpy(dvc_df, df, 9 * sizeof(float*), cudaMemcpyHostToDevice);
     cudaMemcpy(dvc_df_next, df_next, 9 * sizeof(float*), cudaMemcpyHostToDevice);
 
-    // ----- INITIALIZATION OF DENSITY AND VELOCITY DATA STRUCTURES -----
-
     // pointers to the device-side density and velocity arrays
     float* dvc_rho;
     float* dvc_u_x;
@@ -91,8 +83,6 @@ int main(int argc, char* argv[])
     context.dvc_u_y = dvc_u_y;
     context.N_X = N_X;
     context.N_Y = N_Y;
-
-    // ----- LBM SIMULATION LOOP -----
 
     Launch_ApplyShearWaveCondition_K(dvc_df, dvc_rho, dvc_u_x, dvc_u_y, rho_0,
         u_max, k, N_X, N_Y, N_CELLS);
@@ -123,8 +113,7 @@ int main(int argc, char* argv[])
         }
     }
 
-    // ----- CLEANUP -----
-
+    // cleanup
     for (uint32_t i = 0; i < 9; i++)
     {
         cudaFree(df[i]);
