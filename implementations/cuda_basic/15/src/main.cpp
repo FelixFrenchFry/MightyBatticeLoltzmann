@@ -6,7 +6,7 @@
 // - inlined sub-kernels for modularity (no performance impact)
 // - lid-driven cavity with bounce-back boundary conditions
 // - fp32/fp64 precision switch at compile-time for df, density, velocity values
-// - int and fp versions of the the directions vectors to avoid casting
+// - int and fp versions of the directions vectors to avoid casting
 // - TODO: reduce register pressure and optimize for register spills
 
 #include "../../tools/config.cuh"
