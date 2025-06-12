@@ -8,7 +8,6 @@
 
 
 
-
 void inline DisplayProgressBar(
     const uint32_t step,
     const uint32_t N_STEPS)
@@ -27,7 +26,7 @@ void inline DisplayProgressBar(
 
     // RGB color for progress percentage
     std::cout << "] \033[38;2;255;40;50m"
-              << std::fixed << std::setprecision(1)
+              << std::fixed << std::setprecision(2)
               << (progress * 100.0f) << " %"
               << "\033[0m"
               << " (step " << step << "/" << N_STEPS << ")";
