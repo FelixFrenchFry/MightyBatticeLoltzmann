@@ -69,7 +69,6 @@ __global__ void ApplyShearWaveCondition_K(
     dvc_u_x[idx] = u_x_val;
     dvc_u_y[idx] = FP_CONST(0.0);
 
-    #pragma unroll
     for (uint32_t i = 0; i < N_DIR; i++)
     {
         // compute dot product of c_i * u and equilibrium df value for dir i
@@ -129,7 +128,6 @@ __global__ void ApplyLidDrivenCavityCondition_K(
     dvc_u_x[idx] = FP_CONST(0.0);
     dvc_u_y[idx] = FP_CONST(0.0);
 
-    #pragma unroll
     for (uint32_t i = 0; i < N_DIR; i++)
     {
         // set initial df values
