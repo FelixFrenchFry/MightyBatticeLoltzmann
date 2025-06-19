@@ -210,7 +210,7 @@ __global__ void FullyFusedLatticeUpdate_ShearWaveDecay_Push_K(
     // pre-compute squared velocity and cell coordinates for this thread
     FP u_sq = u_x * u_x + u_y * u_y;
     uint32_t src_x = idx % N_X;
-    uint32_t src_y = idx / N_X;
+    int src_y = idx / N_X;
 
     for (uint32_t i = 0; i < N_DIR; i++)
     {
@@ -236,14 +236,16 @@ __global__ void FullyFusedLatticeUpdate_ShearWaveDecay_Push_K(
         // | 3 0 1 |
         // | 7 4 8 |
         // ---------
-        if (dst_y_raw == -1) // y-destination below domain -> stream into bottom halo
+        if (dst_y_raw <= -1) // y-destination below domain -> stream into bottom halo
         {
             // map 4, 7, 8 to 0, 1, 2 using direction map for bottom halos
+            // TODO: use explicit mapping for sanity check
             dvc_df_halo_bottom[dvc_rev_dir_map_halo_bottom[i]][dst_x] = f_new_i;
         }
-        else if (dst_y_raw == N_Y) // y-destination above domain -> stream into top halo
+        else if (dst_y_raw >= N_Y) // y-destination above domain -> stream into top halo
         {
             // map 2, 5, 6 to 0, 1, 2 using direction map for top halos
+            // TODO: use explicit mapping for sanity check
             dvc_df_halo_top[dvc_rev_dir_map_halo_top[i]][dst_x] = f_new_i;
         }
         else // within domain -> stream to regular neighbor in regular df arrays
@@ -251,6 +253,7 @@ __global__ void FullyFusedLatticeUpdate_ShearWaveDecay_Push_K(
             dvc_df_next[i][dst_y_raw * N_X + dst_x] = f_new_i;
         }
 
+        // TODO: check if these streamed values are equal to the ones above
         /*
         // regular periodic boundary for shear wave decay without halo exchange
         uint32_t dst_idx = ((src_y + dvc_c_y[i] + N_Y) % N_Y) * N_X
