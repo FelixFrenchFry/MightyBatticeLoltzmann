@@ -1,6 +1,13 @@
 // CUDA & MPI implementation of Lattice-Boltzmann with notable properties:
-// 1D domain decomposition along the Y-axis
-// TODO: description
+// - coalesced memory accesses of df values
+// - shared memory tiling for df values
+// - fully fused density/velocity/collision/streaming kernel (push)
+// - lid-driven cavity with bounce-back boundary conditions
+// - fp32/fp64 precision switch at compile-time for df, density, velocity values
+// - int and fp versions of the directions vectors to avoid casting
+// - export interval synced global write-back of density and velocity values
+// - 1D domain decomposition along the Y-axis for multi-rank execution
+// - additional halo arrays for push streaming and async mpi halo exchange
 
 #include "../../tools/config.cuh"
 #include "../../tools/data_export.h"
