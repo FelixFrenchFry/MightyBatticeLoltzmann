@@ -9,8 +9,7 @@
 // - 1D domain decomposition along the Y-axis for multi-rank execution
 // - additional halo arrays for push streaming and async mpi halo exchange
 // - separate kernels for inner/outer cells
-// - TODO: input file
-// - TODO: overlap of compute and communication
+// - optional input.txt file for simulation parameters passed via command line
 
 #include "../../tools/config.cuh"
 #include "../../tools/data_export.h"
