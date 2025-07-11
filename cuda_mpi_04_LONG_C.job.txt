@@ -1,0 +1,23 @@
+#!/bin/bash -x
+#SBATCH --job-name=cuda_mpi_04_test_LONG_C
+#SBATCH --partition=gpu_h100
+#SBATCH --nodes=1
+#SBATCH --gres=gpu:4
+#SBATCH --time=48:00:00
+#SBATCH --mem=256gb
+#SBATCH --output=job_%j.out
+#SBATCH --error=job_%j.err
+
+module load toolkit/nvidia-hpc-sdk/25.1
+
+# propagate toolchain vars
+export CC=gcc
+export CXX=g++
+export CUDA_PATH=/software/bwhpc/common/toolkit/nvidia_hpc_sdk/25.1/Linux_x86_64/25.1/cuda
+
+# build it
+cd $HOME/MightyBatticeLoltzmann
+ninja -C buildDir implementations/cuda_mpi/cuda_mpi_04
+
+# launch
+mpirun --bind-to none -np 4 ./buildDir/implementations/cuda_mpi/cuda_mpi_04 input_cavity_video_G_C.txt

@@ -3,7 +3,7 @@
 #SBATCH --partition=gpu_h100_il
 #SBATCH --nodes=1
 #SBATCH --gres=gpu:4
-#SBATCH --time=24:00:00
+#SBATCH --time=48:00:00
 #SBATCH --mem=256gb
 #SBATCH --output=job_%j.out
 #SBATCH --error=job_%j.err
@@ -20,4 +20,4 @@ cd $HOME/MightyBatticeLoltzmann
 ninja -C buildDir implementations/cuda_mpi/cuda_mpi_04
 
 # launch
-mpirun --bind-to none -np 4 ./buildDir/implementations/cuda_mpi/cuda_mpi_04 input_cavity_video_G.txt
+mpirun --bind-to none -np 4 ./buildDir/implementations/cuda_mpi/cuda_mpi_04 input_cavity_video_G_B.txt
