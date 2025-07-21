@@ -1,4 +1,5 @@
 # MPI-Parallel CUDA Implementation of LBM
+Coursework for [HPC: Distributed-Memory Parallelization on GPUs](https://pastewka.github.io/Accelerators/)
 
 ## TDLR
 I approached the problem in 2 phases:
