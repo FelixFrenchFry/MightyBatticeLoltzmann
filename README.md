@@ -1,7 +1,7 @@
 # MPI-Parallel CUDA Implementation of LBM
 Coursework for [HPC: Distributed-Memory Parallelization on GPUs](https://pastewka.github.io/Accelerators/)
 
-## TDLR
+## TLDR
 I approached the problem in 2 phases:
 1. Implement the LBM algo for a single GPU, try out different CUDA techniques to see what works and iteratively optimize the implementation until a performance ceiling is reached. The results can be found in `/implementations/cuda_basic/...`
 2. Introduce MPI and domain decomposition to implement LBM for multiple GPUs, and iteratively optimize until there is no motivation left. The results can be found in `/implementations/cuda_mpi/...`
