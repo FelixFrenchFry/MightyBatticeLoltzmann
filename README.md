@@ -95,13 +95,13 @@ scripts/cluster/     Slurm job scripts, job logs, and notes on the cluster nodes
 * `04` - fused density/velocity and collision/streaming kernels, fewer global memory loads (big gain)
 * `05` - one fully fused kernel for all operations (big gain)
 * `06` - attempt at explicitly vectorized memory access (unfinished, does not compile)
-* `07` - explicitly unrolled loops
-* `08` - pull instead of push streaming, no shared memory
+* `07` - version 05 with explicitly unrolled loops
+* `08` - version 05 with pull instead of push streaming, no shared memory
 * `09` - version 08 with shared memory (unfinished, does not compile)
-* `10` - no global writes of density and velocity, no shared memory (big gain)
+* `10` - version 05 without global writes of density and velocity, no shared memory (big gain)
 * `11` - version 10 with non-coalesced memory access (big drop)
-* `12` - flattened 1D arrays instead of 2D arrays
-* `13` - inlined device functions, optional density/velocity writes, new lid-driven cavity mode
+* `12` - version 10 with flattened 1D arrays instead of 2D arrays
+* `13` - version 10 with inlined device functions, optional density/velocity writes, new lid-driven cavity mode
 * `14` - FP32/FP64 selection at compile time
 * `15` - micro-optimized computations
 * `16` - pull streaming with shared memory again

@@ -1,4 +1,4 @@
-#!/home/felix/code/MightyBatticeLoltzmann/.venv/bin/python
+#!/usr/bin/env python3
 import matplotlib
 matplotlib.use('Agg') # fast backend
 import matplotlib.pyplot as plt
