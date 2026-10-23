@@ -1,49 +1,129 @@
-# MPI-Parallel CUDA Implementation of LBM
-Coursework for [HPC: Distributed-Memory Parallelization on GPUs](https://pastewka.github.io/Accelerators/)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599c) ![CUDA 12](https://img.shields.io/badge/CUDA-12-76b900) ![CUDA-aware MPI](https://img.shields.io/badge/MPI-CUDA--aware-555)
 
-## TLDR
-I approached the problem in 2 phases:
-1. Implement the LBM algo for a single GPU, try out different CUDA techniques to see what works and iteratively optimize the implementation until a performance ceiling is reached. The results can be found in `/implementations/cuda_basic/...`
-2. Introduce MPI and domain decomposition to implement LBM for multiple GPUs, and iteratively optimize until there is no motivation left. The results can be found in `/implementations/cuda_mpi/...`
+# MightyBatticeLoltzmann 🦗
 
-Version `18` is the most important artifact of phase 1 and a variety of benchmarks (different domain sizes, GPU models, etc...) can be found in its sub-folder.<br><br>
-Version `04` is the most important artifact of phase 2 and a variety of benchmarks can be found in its sub-folder. Peak performance of 1101 BLUPS across 40 H100 GPUs (96% of ideal value assuming linear scaling with 28.6 BLUPS per H100).<br><br>
-The output (.out/.err) of various job scripts for the HPC cluster can be found in `/job_scripts_output`. The most notable results are summarized in the benchmark files in the respective implementations' sub-folders.<br><br>
-Plotted simulation results can be found in `/implementations/cuda_basic/tools/output/...` and `/implementations/cuda_mpi/tools/output/...` for some of the single- and multi-GPU implementations, respectively.
+Multi-GPU D2Q9 Lattice Boltzmann fluid simulation, implemented in CUDA with MPI domain decomposition for distributed-memory runs on many GPUs across different cluster nodes.
 
-`Lid driven cavity simulation of 24,000 by 24,000 cells, omega 1.1 and lid velocity 0.1 on 8 H100 (PCIe) GPUs:`
-![Streamline animation](implementations/cuda_mpi/tools/streamlines.gif)
+The implementation simulates shear-wave decay and lid-driven cavity flow. It was built step by step as coursework for [HPC: Distributed-Memory Parallelization on GPUs](https://pastewka.github.io/Accelerators/). First optimizing the kernels for a single-GPU implementation, then using MPI to distribute them over up to **40 × H100 GPUs**, where it was measured at **1101 billion lattice updates per second (BLUPS)**, representing 96% of perfect linear scaling.
 
-## Summaries of the different implementations along the way
+<p align="center">
+  <img src="assets/readme/streamlines.webp" width="49%" alt="Streamlines of a lid-driven cavity simulation">
+  <img src="assets/readme/velocities.webp" width="49%" alt="Velocity magnitude of a lid-driven cavity simulation">
+</p>
 
-### `/implementations/cuda_basic/...`
+*Example of lid-driven cavity simulation with 25,000 × 25,000 cells, ω = 1.5 and lid velocity 0.1, over 90 million time steps on 8 × H100 GPUs: streamlines (left) and velocity magnitude (right).*
 
-* `01` - first attempt with sequential, non-coalesced memory transfers and separate kernels for each operation (1. density compute, 2. velocity compute, 3. collision, 4. streaming)
-* `02` - like version 01, but with coalesced memory transfers
-* `03` - like version 02, but with attempts to populate shared memory with DF values and read from there
-* `04` - like version 03, but with fused density/velocity and collision/streaming kernels for lower total number of global memory loads (BIG GAIN)
-* `05` - like version 04, but with fully fused kernel for all operations (BIG GAIN)
-* `06` - like version 05, but with attempts to use explicitly vectorized memory transfers via custom struct for the DF values (unfinished, does not compile)
-* `07` - like version 05, but with explicitly unrolled loops
-* `08` - like version 05, but with pull instead of push streaming and without shared memory usage
-* `09` - like version 08, but with attempts to populate shared memory with DF values (unfinished, does not compile)
-* `10` - like version 05, but without global writes to store density/velocity values and without shared memory usage (BIG GAIN)
-* `11` - like version 10, but with sequential, non-coalesced memory transfers (BIG DROP)
-* `12` - like version 10, but with flattened 1D array instead of 2D array for the coalesced memory transfers
-* `13` - like version 10, but with inlined device kernels for better organization, optional global writes to store density/velocity values, and new lid driven cavity simulation mode
-* `14` - like version 13, but with FP32/FP64 selection at compile time
-* `15` - like version 14, but with attempts to micro-optimize the computations
-* `16` - like version 15, but with pull instead of push streaming and re-introduction of populating shared memory for DF values
-* `17` - like version 16, but without loop unrolling compiler hints
-* `18` - like version 17, but with QOL improvements regarding data export and progress display
-* `19` - like version 18, but with QOL improvements such as optional input file for simulation parameters
+## Benchmarks
 
-### `/implementations/cuda_mpi/...`
+All benchmarks ran the lid-driven cavity with the main solver versions (`cuda_mpi/04`), using one MPI rank per GPU on cluster nodes equipped with 4 GPUs each. Throughput is measured in billion lattice updates per second (BLUPS).
 
-* `01` - first attempt at turning cuda_basic_18 into an MPI-parallel version with 1D domain decomposition along the Y-axis and separate arrays for halo DF values
-* `02` - like version 01, but with separate kernels for inner/outer cells
-* `03` - like version 02, but with QOL improvements such as optional input file for simulation parameters
-* `04` - like version 03, but with async MPI communication to overlap compute of inner cells and exchange of halo cells 
-* `05` - like version 04, but with attempts to do 2D domain decomposition instead of 1D (unfinished, does not compile)
-* `06` - like version 04, but without optional "branchless" sub-kernels and cleanup of unused leftover code
-* `07` - zombie version of 04, used for presentation screenshots of simplified and compressed code (does definitely not compile and is not supposed to either)
+#### Single GPU
+
+Grid sizes from 100² to 30,000² cells for 10,000 time steps. The table lists the highest measured BLUPS values for each GPU:
+
+![Throughput in BLUPS over grid size on a single H100, A100, and RTX 5070 Ti in single and double precision](assets/readme/bench_single_fp32_fp64.png)
+
+*X-axis: number of grid cells. Y-axis: BLUPS. Solid lines: FP32. Dotted lines: FP64.*
+
+| GPU | FP32 peak BLUPS | FP64 peak BLUPS |
+|---|---|---|
+| H100 | 28.7 | 14.6 |
+| A100 | 21.0 | 11.0 |
+| RTX 5070 Ti | 10.4 | 2.6 |
+
+#### Multiple GPUs
+
+Grid sizes of 30,000² and 60,000² cells for 5,000 time steps in FP32 precision. Efficiency is measured against perfect scaling of a single GPU (28.7 BLUPS for one H100, 20.6 BLUPS for one A100, times the number of GPUs):
+
+![Throughput in BLUPS over the number of GPUs for 30,000 and 60,000 squared grids](assets/readme/bench_multi_30k_60k.png)
+
+*X-axis: number of GPUs. Y-axis: BLUPS. Dotted lines: ideal linear scaling. A100 results on the 30,000² grid are shown for comparison.*
+
+<table>
+<tr>
+<td valign="top">
+
+| H100 GPUs | | 30,000² cells | Scaling efficiency | | 60,000² cells | Scaling efficiency |
+|---|---|---|---|---|---|---|
+| 8 | | 222.5 | 97% | | 227.2 | 99% |
+| 12 | | 335.2 | 97% | | 337.7 | 98% |
+| 16 | | 431.3 | 94% | | 451.9 | 98% |
+| 20 | | 540.4 | 94% | | 565.2 | 98% |
+| 24 | | 645.2 | 94% | | 674.8 | 98% |
+| 30 | | 788.2 | 92% | | 840.7 | 98% |
+| 40 | | 998.4 | 87% | | **1101.2** | **96%** |
+
+</td>
+<td valign="top">
+
+| A100 GPUs | | 30,000² cells | Scaling efficiency |
+|---|---|---|---|
+| 1 | | 20.6 | 100% |
+| 2 | | 41.2 | 100% |
+| 4 | | 80.9 | 98% |
+| 6 | | 122.2 | 99% |
+| 8 | | 162.8 | 99% |
+| 12 | | 243.1 | 98% |
+| 16 | | 322.9 | 98% |
+| 24 | | 474.1 | **96%** |
+
+</td>
+</tr>
+</table>
+
+The full results are in the `benchmarks_*.txt` files in [implementations/cuda_mpi/04](implementations/cuda_mpi/04), and the raw cluster output is in [scripts/cluster/logs](scripts/cluster/logs).
+
+## Repository layout
+
+```
+implementations/
+  cuda_basic/01–19   single-GPU versions, 18 is the main solver
+  cuda_mpi/01–07     multi-GPU versions, 04 is the main solver
+  */tools/           shared export code and Python plotting scripts
+inputs/              input files for benchmarks and simulations
+scripts/cluster/     Slurm job scripts, job logs, and notes on the cluster nodes
+```
+
+<details>
+<summary>What changed in each version</summary>
+
+**Single GPU (`implementations/cuda_basic/`)**
+
+* `01` - first attempt with separate kernels for density, velocity, collision, and streaming, and non-coalesced memory access
+* `02` - coalesced memory access
+* `03` - attempts to load distribution values into shared memory
+* `04` - fused density/velocity and collision/streaming kernels, fewer global memory loads (big gain)
+* `05` - one fully fused kernel for all operations (big gain)
+* `06` - attempt at explicitly vectorized memory access (unfinished, does not compile)
+* `07` - explicitly unrolled loops
+* `08` - pull instead of push streaming, no shared memory
+* `09` - version 08 with shared memory (unfinished, does not compile)
+* `10` - no global writes of density and velocity, no shared memory (big gain)
+* `11` - version 10 with non-coalesced memory access (big drop)
+* `12` - flattened 1D arrays instead of 2D arrays
+* `13` - inlined device functions, optional density/velocity writes, new lid-driven cavity mode
+* `14` - FP32/FP64 selection at compile time
+* `15` - micro-optimized computations
+* `16` - pull streaming with shared memory again
+* `17` - no loop unrolling hints
+* `18` - better data export and progress display (main single-GPU result)
+* `19` - optional input file for simulation parameters
+
+**Multi GPU (`implementations/cuda_mpi/`)**
+
+* `01` - first MPI version of `cuda_basic/18`, 1D domain decomposition along the y-axis with separate halo arrays
+* `02` - separate kernels for inner and outer cells
+* `03` - optional input file for simulation parameters
+* `04` - asynchronous MPI communication, overlapping the halo exchange with the inner-cell computation (main solver)
+* `05` - attempt at 2D domain decomposition (unfinished, does not compile)
+* `06` - version 04 without the branchless kernel variant and unused code
+* `07` - simplified copy of 04 for presentation screenshots (not meant to compile)
+
+</details>
+
+## Limitations
+
+- D2Q9 lattice with a single-relaxation-time (BGK) collision model only
+- 1D domain decomposition, so the grid height must be divisible by the number of GPUs
+- Only builds with CUDA 12
+- Toolchain paths are hardcoded in the build files

@@ -8,8 +8,9 @@ import matplotlib.pyplot as plt
 # benchmarks for X=30000 * Y=30000
 # SOURCE: cuda_mpi_04/benchmarks_fp32.txt
 perf_data_multi_30k = {
-    'H100': [(1, 28.6), (2, 56.7), (3, 84.5), (4, 112.7), (6, 168.3),
-             (8, 222.5), (12, 335.1), (16, 431.2), (20, 540.3), (24, 645.1)],
+    'H100': [(1, 28.7), (2, 56.7), (3, 84.5), (4, 112.7), (6, 168.3),
+             (8, 222.5), (12, 335.1), (16, 431.2), (20, 540.3), (24, 645.1),
+             (30, 788.2), (40, 998.4)],
     'A100': [(1, 20.5), (2, 41.2),             (4, 80.8), (6, 122.1),
              (8, 162.7), (12, 243.0), (16, 322.9),              (24, 474.0)]
 }
@@ -17,7 +18,8 @@ perf_data_multi_30k = {
 # benchmarks for X=60000 * Y=60000
 # SOURCE: cuda_mpi_04/benchmarks_fp32.txt
 perf_data_multi_60k = {
-    'H100': [(8, 227.1), (12, 337.6), (16, 451.9), (20, 565.1), (24, 674.7), (32, 888.6)]
+    'H100': [(8, 227.1), (12, 337.6), (16, 451.9), (20, 565.1), (24, 674.7), (30, 840.7), (32, 888.6),
+             (40, 1101.2)]
 }
 
 # benchmarks for X=30000 * Y=30000
@@ -52,7 +54,7 @@ ideal_alpha = 1.0
 
 # mode selection
 mode = "30k"
-plot_60k = False
+plot_60k = True
 
 outputPath = "output/bench/bench_multi_30k" + ("_60k" if plot_60k else "") + ".png"
 
@@ -75,7 +77,7 @@ def plot_dataset(perf_data, label_suffix, style_key):
         # actual performance line
         plt.plot(
             gpus, blups,
-            label = f"{gpu_model} (60,000 * 60,000)" if label_suffix == "60k" else gpu_model,
+            label = f"{gpu_model} (60,000 * 60,000)" if label_suffix == "60k" else f"{gpu_model} (30,000 * 30,000)",
             marker=dataset_styles[style_key]['marker'],
             linestyle=dataset_styles[style_key]['linestyle'],
             linewidth=line_width,
@@ -114,9 +116,9 @@ handles, labels = plt.gca().get_legend_handles_labels()
 def sort_key(label):
     if "H100 (60,000 * 60,000)" in label:
         return (0, label)
-    elif label == "H100":
+    elif label == "H100 (30,000 * 30,000)":
         return (1, label)
-    elif label == "A100":
+    elif label == "A100 (30,000 * 30,000)":
         return (2, label)
     elif label == "H100 (ideal)":
         return (3, label)
