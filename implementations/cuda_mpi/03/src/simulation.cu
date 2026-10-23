@@ -262,24 +262,50 @@ __global__ void FFLU_LidDrivenCavity_Push_Inner_K(
     uint32_t src_y = idx / N_X + 1; // starting from row 1, instead of 0
     idx = src_y * N_X + src_x;
 
-    // load df values into block-wise tiles of shared shared memory
-    __shared__ FP tile_df[N_DIR][N_BLOCKSIZE];
-
     // used for summing stuff up and computing collision
     FP rho = FP_CONST(0.0);
     FP u_x = FP_CONST(0.0);
     FP u_y = FP_CONST(0.0);
 
-    // populate shared memory tiles and compute sums in the same loop
-    // density := sum over df values in each dir i
-    // velocity := sum over df values, weighted by each dir i
-    for (uint32_t i = 0; i < N_DIR; i++)
-    {
-        tile_df[i][threadIdx.x] = dvc_df[i][idx];
-        rho += tile_df[i][threadIdx.x];
-        u_x += tile_df[i][threadIdx.x] * dvc_fp_c_x[i];
-        u_y += tile_df[i][threadIdx.x] * dvc_fp_c_y[i];
-    }
+    // manual loop unrolling of the density and velocity computations
+    // direction 0
+    rho += dvc_df[0][idx];
+
+    // direction 1
+    rho += dvc_df[1][idx];
+    u_x += dvc_df[1][idx];
+
+    // direction 2
+    rho += dvc_df[2][idx];
+    u_y += dvc_df[2][idx];
+
+    // direction 3
+    rho += dvc_df[3][idx];
+    u_x -= dvc_df[3][idx];
+
+    // direction 4
+    rho += dvc_df[4][idx];
+    u_y -= dvc_df[4][idx];
+
+    // direction 5
+    rho += dvc_df[5][idx];
+    u_x += dvc_df[5][idx];
+    u_y += dvc_df[5][idx];
+
+    // direction 6
+    rho += dvc_df[6][idx];
+    u_x -= dvc_df[6][idx];
+    u_y += dvc_df[6][idx];
+
+    // direction 7
+    rho += dvc_df[7][idx];
+    u_x -= dvc_df[7][idx];
+    u_y -= dvc_df[7][idx];
+
+    // direction 8
+    rho += dvc_df[8][idx];
+    u_x += dvc_df[8][idx];
+    u_y -= dvc_df[8][idx];
 
     // exit thread to avoid division by zero or erroneous values
     if (rho <= FP_CONST(0.0)) { return; }
@@ -292,6 +318,103 @@ __global__ void FFLU_LidDrivenCavity_Push_Inner_K(
     if (write_rho) { dvc_rho[idx] = rho; }
     if (write_u_x) { dvc_u_x[idx] = u_x; }
     if (write_u_y) { dvc_u_y[idx] = u_y; }
+
+    /*
+    FP u_sq = u_x * u_x + u_y * u_y;
+    FP cu =       FP_CONST(0.0);
+    FP f_eq =     FP_CONST(0.0);
+    FP f_new =    FP_CONST(0.0);
+
+    // manual loop unrolling of the collision and streaming operations
+    // direction 0
+    f_eq = 4.0/9.0 * rho * (1.0 - 1.5 * u_sq);
+    f_new = dvc_df[0][idx] - omega * (dvc_df[0][idx] - f_eq);
+    dvc_df_next[0][idx] = f_new;
+
+    // direction 1
+    f_eq = 1.0/9.0 * rho * (1.0 + 3.0 * u_x + 4.5 * u_x * u_x - 1.5 * u_sq);
+    f_new = dvc_df[1][idx] - omega * (dvc_df[1][idx] - f_eq);
+    if (src_x == N_X - 1) // into right wall
+    {
+        dvc_df_next[3][idx] = f_new;
+    }
+    else
+    {
+        dvc_df_next[1][idx] = f_new;
+    }
+
+    // direction 2
+    f_eq = 1.0/9.0 * rho * (1.0 + 3.0 * u_y + 4.5 * u_y * u_y - 1.5 * u_sq);
+    f_new = dvc_df[2][idx] - omega * (dvc_df[2][idx] - f_eq);
+
+    // direction 3
+    f_eq = 1.0/9.0 * rho * (1.0 - 3.0 * u_x + 4.5 * u_x * u_x - 1.5 * u_sq);
+    f_new = dvc_df[3][idx] - omega * (dvc_df[3][idx] - f_eq);
+    if (src_x == 0) // into left wall
+    {
+        dvc_df_next[1][idx] = f_new;
+    }
+    else
+    {
+        dvc_df_next[3][idx] = f_new;
+    }
+
+    // direction 4
+    f_eq = 1.0/9.0 * rho * (1.0 - 3.0 * u_y + 4.5 * u_y * u_y - 1.5 * u_sq);
+    f_new = dvc_df[4][idx] - omega * (dvc_df[4][idx] - f_eq);
+
+    // direction 5
+    cu = u_x + u_y;
+    f_eq = 1.0/36.0 * rho * (1.0 - 3.0 * cu + 4.5 * cu * cu - 1.5 * u_sq);
+    f_new = dvc_df[5][idx] - omega * (dvc_df[5][idx] - f_eq);
+    if (src_x == N_X - 1) // into right wall
+    {
+        dvc_df_next[7][idx] = f_new;
+    }
+    else
+    {
+        dvc_df_next[5][idx] = f_new;
+    }
+
+    // direction 6
+    cu = -u_x + u_y;
+    f_eq = 1.0/36.0 * rho * (1.0 - 3.0 * cu + 4.5 * cu * cu - 1.5 * u_sq);
+    f_new = dvc_df[6][idx] - omega * (dvc_df[6][idx] - f_eq);
+    if (src_x == 0) // into left wall
+    {
+        dvc_df_next[8][idx] = f_new;
+    }
+    else
+    {
+        dvc_df_next[6][idx] = f_new;
+    }
+
+    // direction 7
+    cu = -u_x - u_y;
+    f_eq = 1.0/36.0 * rho * (1.0 - 3.0 * cu + 4.5 * cu * cu - 1.5 * u_sq);
+    f_new = dvc_df[7][idx] - omega * (dvc_df[7][idx] - f_eq);
+    if (src_x == 0) // into left wall
+    {
+        dvc_df_next[5][idx] = f_new;
+    }
+    else
+    {
+        dvc_df_next[7][idx] = f_new;
+    }
+
+    // direction 8
+    cu = u_x - u_y;
+    f_eq = 1.0/36.0 * rho * (1.0 - 3.0 * cu + 4.5 * cu * cu - 1.5 * u_sq);
+    f_new = dvc_df[8][idx] - omega * (dvc_df[8][idx] - f_eq);
+    if (src_x == N_X - 1) // into right wall
+    {
+        dvc_df_next[6][idx] = f_new;
+    }
+    else
+    {
+        dvc_df_next[8][idx] = f_new;
+    }
+    */
 
     // pre-compute squared velocity for this thread's cell
     FP u_sq = u_x * u_x + u_y * u_y;
@@ -306,7 +429,7 @@ __global__ void FFLU_LidDrivenCavity_Push_Inner_K(
                   - FP_CONST(1.5) * u_sq);
 
         // relax df towards equilibrium
-        FP f_new_i = tile_df[i][threadIdx.x] - omega * (tile_df[i][threadIdx.x] - f_eq_i);
+        FP f_new_i = dvc_df[i][idx] - omega * (dvc_df[i][idx] - f_eq_i);
 
         // regular bounce-back boundary for lid driven cavity without halo exchange
         // ---------

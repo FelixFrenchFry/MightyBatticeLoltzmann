@@ -347,3 +347,8 @@ cython_debug/
 
 # End of https://www.toptal.com/developers/gitignore/api/python
 .venv/
+
+implementations/*/tools/output/
+implementations/*/tools_fp32/output/
+implementations/cpu/*/output/
+*.mp4

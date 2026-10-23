@@ -72,7 +72,7 @@ int main(int argc, char *argv[])
         // scale
         .N_X_TOTAL =    15'000,
         .N_Y_TOTAL =    10'000,
-        .N_STEPS =      1'000,
+        .N_STEPS =      10'000,
 
         // parameters
         .omega =        1.7,
