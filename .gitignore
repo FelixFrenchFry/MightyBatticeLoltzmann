@@ -352,3 +352,7 @@ implementations/*/tools/output/
 implementations/*/tools_fp32/output/
 implementations/cpu/*/output/
 *.mp4
+
+# meson dependencies
+subprojects/*/
+.vscode/
