@@ -95,6 +95,8 @@ for gpu_model, data_fp32 in perf_data_single_fp32.items():
             )
 
 plt.grid(True, linestyle='--', alpha=1.0)
+plt.xlabel("Number of grid cells")
+plt.ylabel("Throughput (BLUPS)")
 plt.legend()
 plt.tight_layout()
 plt.xscale('log')

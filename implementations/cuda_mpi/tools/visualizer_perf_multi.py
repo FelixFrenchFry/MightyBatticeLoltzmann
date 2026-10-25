@@ -110,6 +110,8 @@ if plot_60k:
     plot_dataset(perf_data_multi_60k, "60k", "60k")
 
 plt.grid(True, linestyle='--', alpha=1.0)
+plt.xlabel("Number of GPUs")
+plt.ylabel("Throughput (BLUPS)")
 
 handles, labels = plt.gca().get_legend_handles_labels()
 

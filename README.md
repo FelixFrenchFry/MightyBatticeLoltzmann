@@ -23,8 +23,6 @@ Grid sizes from 100² to 30,000² cells for 10,000 time steps. The table lists t
 
 ![Throughput in BLUPS over grid size on a single H100, A100, and RTX 5070 Ti in single and double precision](assets/readme/bench_single_fp32_fp64.png)
 
-*X-axis: number of grid cells. Y-axis: BLUPS. Solid lines: FP32. Dotted lines: FP64.*
-
 | GPU | FP32 peak BLUPS | FP64 peak BLUPS |
 |---|---|---|
 | H100 | 28.7 | 14.6 |
@@ -36,8 +34,6 @@ Grid sizes from 100² to 30,000² cells for 10,000 time steps. The table lists t
 Grid sizes of 30,000² and 60,000² cells for 5,000 time steps in FP32 precision. Efficiency is measured against perfect scaling of a single GPU (28.7 BLUPS for one H100, 20.6 BLUPS for one A100, times the number of GPUs):
 
 ![Throughput in BLUPS over the number of GPUs for 30,000 and 60,000 squared grids](assets/readme/bench_multi_30k_60k.png)
-
-*X-axis: number of GPUs. Y-axis: BLUPS. Dotted lines: ideal linear scaling. A100 results on the 30,000² grid are shown for comparison.*
 
 <table>
 <tr>
