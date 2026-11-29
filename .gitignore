@@ -353,6 +353,6 @@ implementations/*/tools_fp32/output/
 implementations/cpu/*/output/
 *.mp4
 
-# meson dependencies
+# Cached third-party source trees and archives
 subprojects/*/
 .vscode/

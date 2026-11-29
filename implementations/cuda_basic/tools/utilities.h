@@ -145,8 +145,6 @@ struct GPUInfo
     char name_device[256];
     int cc;
     int sm_count;
-    int clock_rate;
-    int mem_clock_rate;
 
     size_t shared_mem_per_sm;
     size_t shared_mem_per_block;
@@ -172,8 +170,6 @@ inline GPUInfo GetDeviceInfos()
     // pick GPU properties
     res.cc = props.major * 10 + props.minor;
     res.sm_count = props.multiProcessorCount;
-    res.clock_rate = props.clockRate;
-    res.mem_clock_rate = props.memoryClockRate;
 
     // shared memory capacities (bytes)
     res.shared_mem_per_sm = props.sharedMemPerMultiprocessor;

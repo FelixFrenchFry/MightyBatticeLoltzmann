@@ -118,11 +118,9 @@ struct GPUInfo
     char name_host[256];
     char name_device[256];
     int RANK;
-    int RANK_LOCAL;
+    int device;
     int cc;
     int sm_count;
-    int clock_rate;
-    int mem_clock_rate;
 
     size_t shared_mem_per_sm;
     size_t shared_mem_per_block;
@@ -133,17 +131,17 @@ struct GPUInfo
 
 inline GPUInfo GetDeviceInfos(
     int RANK,
-    int RANK_LOCAL)
+    int device)
 {
     GPUInfo res;
 
     // get gpu properties
     cudaDeviceProp props{};
-    cudaGetDeviceProperties(&props, RANK_LOCAL);
+    cudaGetDeviceProperties(&props, device);
 
     // basic ranks
     res.RANK = RANK;
-    res.RANK_LOCAL = RANK_LOCAL;
+    res.device = device;
 
     // names
     char hostname[256];
@@ -154,8 +152,6 @@ inline GPUInfo GetDeviceInfos(
     // pick GPU properties
     res.cc = props.major * 10 + props.minor;
     res.sm_count = props.multiProcessorCount;
-    res.clock_rate = props.clockRate;
-    res.mem_clock_rate = props.memoryClockRate;
 
     // shared memory capacities (bytes)
     res.shared_mem_per_sm = props.sharedMemPerMultiprocessor;
@@ -203,7 +199,7 @@ inline void DisplayDeviceInfos(
             name_host_short[8] = '\0';
 
             printf("%-5d %-10s %-34s %-3d %-4d %-4d %-9lu %-9.3f %-8.3f %-8.3f %-6d %-6d\n",
-                   info.RANK, name_host_short, info.name_device, info.RANK_LOCAL,
+                   info.RANK, name_host_short, info.name_device, info.device,
                    info.cc, info.sm_count, info.shared_mem_per_sm,
                    info.mem_total, info.mem_used, info.mem_free, N_X, N_Y);
         }

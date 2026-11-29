@@ -1,4 +1,4 @@
-[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599c) ![CUDA 12](https://img.shields.io/badge/CUDA-12-76b900) ![CUDA-aware MPI](https://img.shields.io/badge/MPI-CUDA--aware-555)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599c) ![CUDA 13](https://img.shields.io/badge/CUDA-13-76b900) ![CUDA-aware MPI](https://img.shields.io/badge/MPI-CUDA--aware-555)
 
 # MightyBatticeLoltzmann 🦗
 
@@ -117,9 +117,12 @@ scripts/cluster/     Slurm job scripts, job logs, and notes on the cluster nodes
 
 </details>
 
+## Build and run
+
+Use CMake 3.28 or newer. CUDA builds require NVIDIA CUDA Toolkit 13 or newer. The default CUDA configuration builds version `cuda_basic_18`. Enable `MBL_ENABLE_MPI` to build version `cuda_mpi_04`. Enable `MBL_BUILD_LEGACY` to build additional solver prototype versions and examples. Some legacy targets also require MPI.
+
 ## Limitations
 
 - D2Q9 lattice with a single-relaxation-time (BGK) collision model only
 - 1D domain decomposition, so the grid height must be divisible by the number of GPUs
-- Only builds with CUDA 12
-- Toolchain paths are hardcoded in the build files
+- Distributed runs require CUDA-aware MPI and one GPU per rank

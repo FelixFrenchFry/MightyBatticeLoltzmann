@@ -17,10 +17,17 @@
 #include "../../tools/utilities.h"
 #include "initialization.cuh"
 #include "simulation.cuh"
+#include <algorithm>
+#include <cstdlib>
 #include <cuda_runtime.h>
 #include <filesystem>
+#include <iterator>
 #include <mpi.h>
+#ifdef MBL_HAVE_MPIX_QUERY_CUDA_SUPPORT
+#include <mpi-ext.h>
+#endif
 #include <spdlog/spdlog.h>
+#include <vector>
 
 
 
@@ -48,20 +55,78 @@ int main(int argc, char *argv[])
     MPI_Comm_size(NODE_COMM, &RANK_SIZE_LOCAL);
     MPI_Comm_rank(NODE_COMM, &RANK_LOCAL);
 
-    // pick GPU by local rank
-    int N_GPUS_PER_NODE = 0;
-    cudaGetDeviceCount(&N_GPUS_PER_NODE);
+    // =========================================================================
+    // GPU selection
+    // =========================================================================
+    char hostname[MPI_MAX_PROCESSOR_NAME]{};
+    int hostname_length = 0;
+    MPI_Get_processor_name(hostname, &hostname_length);
 
-    if (RANK_LOCAL >= N_GPUS_PER_NODE && false)
+    const auto AbortStartup = [&](const std::string& message)
     {
-        SPDLOG_ERROR("Local rank {} wants GPU {}, but only {} GPUs found on the node",
-            RANK_LOCAL, RANK_LOCAL, N_GPUS_PER_NODE);
+        SPDLOG_ERROR("Rank {} (local {}) on {}: {}",
+            RANK, RANK_LOCAL, hostname, message);
 
         // stops all processes
-        MPI_Abort(MPI_COMM_WORLD, 1);
+        MPI_Abort(MPI_COMM_WORLD, EXIT_FAILURE);
+        std::abort();
+    };
+
+    int N_GPUS_VISIBLE = 0;
+    cudaError_t device_err = cudaGetDeviceCount(&N_GPUS_VISIBLE);
+    if (device_err != cudaSuccess || N_GPUS_VISIBLE == 0)
+    {
+        AbortStartup(fmt::format("No usable CUDA GPU is visible ({})",
+            cudaGetErrorString(device_err)));
     }
 
-    cudaSetDevice(RANK_LOCAL % N_GPUS_PER_NODE);
+    // pick GPU by local rank, or device 0 when the scheduler exposes one GPU per rank
+    const int DEVICE = N_GPUS_VISIBLE == 1 ? 0 : RANK_LOCAL;
+    if (DEVICE >= N_GPUS_VISIBLE)
+    {
+        AbortStartup(fmt::format("Local rank {} has only {} visible CUDA GPUs",
+            RANK_LOCAL, N_GPUS_VISIBLE));
+    }
+
+    device_err = cudaSetDevice(DEVICE);
+    if (device_err != cudaSuccess)
+    {
+        AbortStartup(fmt::format("Cannot select CUDA device {} ({})",
+            DEVICE, cudaGetErrorString(device_err)));
+    }
+
+    cudaDeviceProp props{};
+    device_err = cudaGetDeviceProperties(&props, DEVICE);
+    if (device_err != cudaSuccess)
+    {
+        AbortStartup(fmt::format("Cannot read properties for CUDA device {} ({})",
+            DEVICE, cudaGetErrorString(device_err)));
+    }
+
+    // compare GPU UUIDs because different ranks can see the same GPU as device 0
+    const auto& uuid = props.uuid.bytes;
+    std::vector<cudaUUID_t> local_uuids(RANK_SIZE_LOCAL);
+    MPI_Allgather(uuid, sizeof(uuid), MPI_BYTE, local_uuids.data(),
+        sizeof(uuid), MPI_BYTE, NODE_COMM);
+    MPI_Comm_free(&NODE_COMM);
+
+    for (int local_rank = 0; local_rank < RANK_SIZE_LOCAL; local_rank++)
+    {
+        if (local_rank != RANK_LOCAL &&
+            std::equal(std::begin(uuid), std::end(uuid), local_uuids[local_rank].bytes))
+        {
+            AbortStartup(fmt::format("Local ranks {} and {} selected the same CUDA GPU",
+                RANK_LOCAL, local_rank));
+        }
+    }
+
+    std::string uuid_hex;
+    for (const char byte : uuid)
+    {
+        uuid_hex += fmt::format("{:02x}", static_cast<unsigned char>(byte));
+    }
+    SPDLOG_INFO("Rank {} (local {}) on {} assigned CUDA device {} of {} ({}; UUID {})",
+        RANK, RANK_LOCAL, hostname, DEVICE, N_GPUS_VISIBLE, props.name, uuid_hex);
 
     // =========================================================================
     // parameters and input file handling
@@ -166,6 +231,14 @@ int main(int argc, char *argv[])
 
     // misc stuff
     const bool branchless =             parameters.branchless;
+
+#ifdef MBL_HAVE_MPIX_QUERY_CUDA_SUPPORT
+    // halo exchange uses device buffers from step 2
+    if (N_STEPS > 1 && (shear_wave_decay || RANK_SIZE > 1) && !MPIX_Query_cuda_support())
+    {
+        AbortStartup("MPI cannot exchange CUDA buffers. Load a CUDA-aware Open MPI build.");
+    }
+#endif
 
     // =========================================================================
     // domain decomposition
@@ -296,7 +369,7 @@ int main(int argc, char *argv[])
     context.RANK = RANK;
 
     // device and memory usage infos
-    GPUInfo myInfo = GetDeviceInfos(RANK, RANK_LOCAL);
+    GPUInfo myInfo = GetDeviceInfos(RANK, DEVICE);
     std::vector<GPUInfo> allInfo;
     if (RANK == 0) { allInfo.resize(RANK_SIZE); }
 
