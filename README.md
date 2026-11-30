@@ -1,4 +1,4 @@
-[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599c) ![CUDA 13](https://img.shields.io/badge/CUDA-13-76b900) ![CUDA-aware MPI](https://img.shields.io/badge/MPI-CUDA--aware-555)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599c) ![CUDA 12.8+](https://img.shields.io/badge/CUDA-12.8%2B-76b900) ![CUDA-aware MPI](https://img.shields.io/badge/MPI-CUDA--aware-555)
 
 # MightyBatticeLoltzmann 🦗
 
@@ -67,7 +67,7 @@ Grid sizes of 30,000² and 60,000² cells for 5,000 time steps in FP32 precision
 </tr>
 </table>
 
-The full results are in the `benchmarks_*.txt` files in [implementations/cuda_mpi/04](implementations/cuda_mpi/04), and the raw cluster output is in [scripts/cluster/logs](scripts/cluster/logs).
+The full results are in the `benchmarks_*.txt` files in [implementations/cuda_mpi/04](implementations/cuda_mpi/04), and the raw cluster output is in [scripts/cluster/BwUniCluster3/legacy/logs](scripts/cluster/BwUniCluster3/legacy/logs).
 
 ## Repository layout
 
@@ -76,8 +76,7 @@ implementations/
   cuda_basic/01–19   single-GPU versions, 18 is the main solver
   cuda_mpi/01–07     multi-GPU versions, 04 is the main solver
   */tools/           shared export code and Python plotting scripts
-inputs/              input files for benchmarks and simulations
-scripts/cluster/     Slurm job scripts, job logs, and notes on the cluster nodes
+scripts/cluster/     Slurm job scripts, simulation inputs, and job logs
 ```
 
 <details>
@@ -119,7 +118,7 @@ scripts/cluster/     Slurm job scripts, job logs, and notes on the cluster nodes
 
 ## Build and run
 
-Use CMake 3.28 or newer. CUDA builds require NVIDIA CUDA Toolkit 13 or newer. The default CUDA configuration builds version `cuda_basic_18`. Enable `MBL_ENABLE_MPI` to build version `cuda_mpi_04`. Enable `MBL_BUILD_LEGACY` to build additional solver prototype versions and examples. Some legacy targets also require MPI.
+Use CMake 3.28 or newer. CUDA builds require NVIDIA CUDA Toolkit 12.8 or newer. The default CUDA configuration builds version `cuda_basic_18`. Enable `MBL_ENABLE_MPI` to build version `cuda_mpi_04`. Enable `MBL_BUILD_LEGACY` to build additional solver prototype versions and examples. Some legacy targets also require MPI.
 
 ## Limitations
 

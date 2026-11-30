@@ -1,0 +1,25 @@
+#!/bin/bash -x
+#SBATCH --job-name=cuda_mpi_04_test_REYNOLDS_TEST_05
+#SBATCH --partition=gpu_h100
+#SBATCH --nodes=2
+#SBATCH --ntasks-per-node=4
+#SBATCH --gres=gpu:4
+#SBATCH --cpus-per-task=4
+#SBATCH --time=72:00:00
+#SBATCH --mem=256gb
+#SBATCH --output=job_%j.out
+#SBATCH --error=job_%j.err
+
+module load toolkit/nvidia-hpc-sdk/25.1
+
+# propagate toolchain vars
+export CC=gcc
+export CXX=g++
+export CUDA_PATH=/software/bwhpc/common/toolkit/nvidia_hpc_sdk/25.1/Linux_x86_64/25.1/cuda
+
+# build it
+cd /pfs/work9/workspace/scratch/user-sim_results/MightyBatticeLoltzmann
+ninja -C buildDir implementations/cuda_mpi/cuda_mpi_04
+
+# launch
+mpirun --bind-to none --map-by ppr:4:node -np 8 ./buildDir/implementations/cuda_mpi/cuda_mpi_04 scripts/cluster/BwUniCluster3/legacy/inputs/input_rey_05.txt

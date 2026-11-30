@@ -46,7 +46,7 @@ if(MBL_ENABLE_CUDA)
 
     # the CUDA targets link CUDA::cudart explicitly
     set(CMAKE_CUDA_RUNTIME_LIBRARY None)
-    find_package(CUDAToolkit 13 REQUIRED)
+    find_package(CUDAToolkit 12.8 REQUIRED)
 endif()
 
 if(MBL_ENABLE_MPI)

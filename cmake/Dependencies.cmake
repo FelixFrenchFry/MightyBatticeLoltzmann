@@ -17,9 +17,8 @@ function(mbl_find_dependency package target content source_variable url sha256)
     FetchContent_MakeAvailable(${content})
 endfunction()
 
-mbl_find_dependency(spdlog spdlog::spdlog spdlog FETCHCONTENT_SOURCE_DIR_SPDLOG
-    https://github.com/gabime/spdlog/archive/refs/tags/v1.15.2.tar.gz
-    7a80896357f3e8e920e85e92633b14ba0f229c506e6f978578bdc35ba09e9a5d)
+# vendored copy, see third_party/README.md
+add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/spdlog" EXCLUDE_FROM_ALL SYSTEM)
 
 if(BUILD_TESTING)
     mbl_find_dependency(GTest GTest::gtest googletest FETCHCONTENT_SOURCE_DIR_GOOGLETEST

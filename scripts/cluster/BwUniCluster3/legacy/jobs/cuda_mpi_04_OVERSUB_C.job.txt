@@ -1,0 +1,65 @@
+#!/bin/bash -x
+#SBATCH --job-name=cuda_mpi_04_test_OBERSUB_C
+#SBATCH --partition=gpu_h100
+#SBATCH --nodes=1
+#SBATCH --ntasks=40
+#SBATCH --gres=gpu:4
+#SBATCH --cpus-per-task=2
+#SBATCH --time=00:28:00
+#SBATCH --mem=256gb
+#SBATCH --output=job_%j.out
+#SBATCH --error=job_%j.err
+
+module load toolkit/nvidia-hpc-sdk/25.1
+
+# propagate toolchain vars
+export CC=gcc
+export CXX=g++
+export CUDA_PATH=/software/bwhpc/common/toolkit/nvidia_hpc_sdk/25.1/Linux_x86_64/25.1/cuda
+
+# build it
+cd $HOME/MightyBatticeLoltzmann
+ninja -C buildDir implementations/cuda_mpi/cuda_mpi_03
+ninja -C buildDir implementations/cuda_mpi/cuda_mpi_04
+
+# launch it with different configurations (oversubscribed)
+mpirun --bind-to none --oversubscribe -np 4 ./buildDir/implementations/cuda_mpi/cuda_mpi_04 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 8 ./buildDir/implementations/cuda_mpi/cuda_mpi_04 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 12 ./buildDir/implementations/cuda_mpi/cuda_mpi_04 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 16 ./buildDir/implementations/cuda_mpi/cuda_mpi_04 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 20 ./buildDir/implementations/cuda_mpi/cuda_mpi_04 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 24 ./buildDir/implementations/cuda_mpi/cuda_mpi_04 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 28 ./buildDir/implementations/cuda_mpi/cuda_mpi_04 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 32 ./buildDir/implementations/cuda_mpi/cuda_mpi_04 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 36 ./buildDir/implementations/cuda_mpi/cuda_mpi_04 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 40 ./buildDir/implementations/cuda_mpi/cuda_mpi_04 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+# launch it with different configurations (oversubscribed)
+mpirun --bind-to none --oversubscribe -np 4 ./buildDir/implementations/cuda_mpi/cuda_mpi_03 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 8 ./buildDir/implementations/cuda_mpi/cuda_mpi_03 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 12 ./buildDir/implementations/cuda_mpi/cuda_mpi_03 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 16 ./buildDir/implementations/cuda_mpi/cuda_mpi_03 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 20 ./buildDir/implementations/cuda_mpi/cuda_mpi_03 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 24 ./buildDir/implementations/cuda_mpi/cuda_mpi_03 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 28 ./buildDir/implementations/cuda_mpi/cuda_mpi_03 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 32 ./buildDir/implementations/cuda_mpi/cuda_mpi_03 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 36 ./buildDir/implementations/cuda_mpi/cuda_mpi_03 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
+
+mpirun --bind-to none --oversubscribe -np 40 ./buildDir/implementations/cuda_mpi/cuda_mpi_03 scripts/cluster/BwUniCluster3/legacy/inputs/input_04.txt
