@@ -19,7 +19,7 @@ All benchmarks ran the lid-driven cavity with the main solver versions (`cuda_mp
 
 #### Single GPU
 
-Grid sizes from 100² to 30,000² cells for 10,000 time steps. The table lists the highest measured BLUPS values for each GPU:
+Grid sizes from 100² to 30,000² cells for 10,000 time steps, measured with `cuda_mpi/04` on a single rank. The table lists the highest measured BLUPS values for each GPU:
 
 ![Throughput in BLUPS over grid size on a single H100, A100, and RTX 5070 Ti in single and double precision](assets/readme/bench_single_fp32_fp64.png)
 
@@ -118,7 +118,7 @@ scripts/cluster/     Slurm job scripts, simulation inputs, and job logs
 
 ## Build and run
 
-Use CMake 3.28 or newer. CUDA builds require NVIDIA CUDA Toolkit 12.8 or newer. The default CUDA configuration builds version `cuda_basic_18`. Enable `MBL_ENABLE_MPI` to build version `cuda_mpi_04`. Enable `MBL_BUILD_LEGACY` to build additional solver prototype versions and examples. Some legacy targets also require MPI.
+Use CMake 3.26 or newer. CUDA builds require NVIDIA CUDA Toolkit 12.8 or newer. The default CUDA configuration builds version `cuda_basic_18`. Enable `MBL_ENABLE_MPI` to build version `cuda_mpi_04`. Enable `MBL_BUILD_LEGACY` to build additional solver prototype versions and examples. Some legacy targets also require MPI.
 
 ## Limitations
 

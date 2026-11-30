@@ -1,2 +1,4 @@
 # unmodified external libraries
 third_party/** linguist-vendored -text
+
+*.sbatch text eol=lf
