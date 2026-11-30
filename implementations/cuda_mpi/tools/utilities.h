@@ -262,7 +262,8 @@ inline void DisplayPerformanceStats(
 {
     double execution_time = std::chrono::duration<double>(end_time - start_time).count();
 
-    uint64_t total_updates = static_cast<uint64_t>(N_X_TOTAL * N_Y_TOTAL)
+    uint64_t total_updates = static_cast<uint64_t>(N_X_TOTAL)
+                           * static_cast<uint64_t>(N_Y_TOTAL)
                            * static_cast<uint64_t>(N_STEPS);
 
     double blups = static_cast<double>(total_updates) / (execution_time * 1e9);

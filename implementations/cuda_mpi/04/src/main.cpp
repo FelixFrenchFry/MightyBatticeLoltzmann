@@ -205,7 +205,7 @@ int main(int argc, char *argv[])
     const uint32_t N_X_TOTAL =      parameters.N_X_TOTAL;
     const uint32_t N_Y_TOTAL =      parameters.N_Y_TOTAL;
     const uint32_t N_STEPS =        parameters.N_STEPS;
-    const uint64_t N_CELLS_TOTAL =  N_X_TOTAL * N_Y_TOTAL;
+    const uint64_t N_CELLS_TOTAL =  static_cast<uint64_t>(N_X_TOTAL) * N_Y_TOTAL;
 
     // relaxation factor, rest density, max shear wave velocity, lid velocity,
     // number of sine periods, wavenumber (frequency)
@@ -395,6 +395,8 @@ int main(int argc, char *argv[])
     // =========================================================================
     // main simulation loop
     // =========================================================================
+    // start timing only after all ranks finished initialization
+    MPI_Barrier(MPI_COMM_WORLD);
     auto start_time = std::chrono::steady_clock::now();
 
     for (uint32_t step = 1; step <= N_STEPS; step++)
@@ -537,6 +539,8 @@ int main(int argc, char *argv[])
         if (RANK == 0) { DisplayProgressBar(step, N_STEPS); }
     }
 
+    // stop timing only after all ranks finished the last step
+    MPI_Barrier(MPI_COMM_WORLD);
     if (RANK == 0)
     {
         auto end_time = std::chrono::steady_clock::now();
