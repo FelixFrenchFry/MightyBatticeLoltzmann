@@ -91,7 +91,7 @@ for precision in fp32 fp64; do
 
             if [ "$rc" -ne 0 ] || grep -q "CUDA error" "$log"; then
                 echo "$precision $n x $n failed (mpirun exit code=$rc, log=$log) $(grep -m 1 "CUDA error" "$log")" >&2
-                exit "$((rc == 0 ? 1 : rc))"
+                break 2
             fi
             cat "$log"
         done

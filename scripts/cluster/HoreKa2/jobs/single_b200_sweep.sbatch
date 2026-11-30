@@ -6,7 +6,7 @@
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=16
 #SBATCH --threads-per-core=1
-#SBATCH --time=00:50:00
+#SBATCH --time=00:40:00
 #SBATCH --mem=128gb
 #SBATCH --output=job_%j.out
 #SBATCH --error=job_%j.err
@@ -91,7 +91,7 @@ for precision in fp32 fp64; do
 
             if [ "$rc" -ne 0 ] || grep -q "CUDA error" "$log"; then
                 echo "$precision $n x $n failed (mpirun exit code=$rc, log=$log) $(grep -m 1 "CUDA error" "$log")" >&2
-                exit "$((rc == 0 ? 1 : rc))"
+                break 2
             fi
             cat "$log"
         done
