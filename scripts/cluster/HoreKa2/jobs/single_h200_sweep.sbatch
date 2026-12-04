@@ -13,7 +13,14 @@
 
 # modules
 module purge
-module load GCC/15.2.0 CUDA/13.3.0 OpenMPI
+module load NVHPC/26.9-CUDA-13.3.0
+
+# same UCX setting as the HPC-X env.sh wrapper
+export UCX_CUDA_IPC_ENABLE_MNNVL=no
+
+# compile host code with GCC, not the NVHPC compilers
+unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS
+export CC=gcc CXX=g++
 
 set -eu
 
